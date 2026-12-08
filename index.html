@@ -625,7 +625,7 @@
                                 <div class="dimensions-inputs">
                                     <div class="dimension-input">
                                         <label for="widthInput">Width:</label>
-                                        <input type="number" id="widthInput" class="dimension-field" list="widthSuggestions" min="1" placeholder="Auto" />
+                                        <input type="number" id="widthInput" class="dimension-field" list="widthSuggestions" min="1" placeholder="Auto" disabled />
                                         <datalist id="widthSuggestions">
                                             <option value="500"></option>
                                             <option value="640"></option>
@@ -641,7 +641,7 @@
                                     </div>
                                     <div class="dimension-input">
                                         <label for="heightInput">Height:</label>
-                                        <input type="number" id="heightInput" class="dimension-field" list="heightSuggestions" min="1" placeholder="Auto" />
+                                        <input type="number" id="heightInput" class="dimension-field" list="heightSuggestions" min="1" placeholder="Auto" disabled />
                                         <datalist id="heightSuggestions">
                                             <option value="480"></option>
                                             <option value="500"></option>
@@ -656,7 +656,7 @@
                                     </div>
                                 </div>
                                 <div class="dimension-reset">
-                                    <button id="resetDimensions" class="reset-dimensions-btn">Reset</button>
+                                    <button id="resetDimensions" class="reset-dimensions-btn" disabled>Reset</button>
                                 </div>
                             </div>
                             <div class="quality-control">
@@ -668,11 +668,12 @@
                                     min="1"
                                     max="100"
                                     value="80"
+                                    disabled
                                 />
                                 <div class="quality-display" id="qualityDisplay">80%</div>
                             </div>
                             <div class="diff-control">
-                                <input type="checkbox" id="diffCheckbox" />
+                                <input type="checkbox" id="diffCheckbox" disabled />
                                 <label for="diffCheckbox">Diff View</label>
                             </div>
                         </div>
@@ -949,6 +950,14 @@
 
                 showControls() {
                     document.getElementById("rightPanel").classList.add("active");
+                    this.setControlsEnabled(true);
+                }
+
+                /** @param {boolean} enabled */
+                setControlsEnabled(enabled) {
+                    document.querySelectorAll(".control-group input, .control-group button").forEach((el) => {
+                        el.disabled = !enabled;
+                    });
                 }
 
                 updateQuality(quality) {
@@ -1222,6 +1231,7 @@
 
                     // Reset right panel
                     rightPanel.classList.remove("active");
+                    this.setControlsEnabled(false);
                     imagePlaceholder.style.display = "flex";
                     optimizedImage.style.display = "none";
                     downloadBtn.disabled = true;
@@ -1241,7 +1251,6 @@
                     // Reset dimension inputs
                     document.getElementById("widthInput").value = "";
                     document.getElementById("heightInput").value = "";
-                    document.getElementById("resetDimensions").disabled = true;
 
                     // Reset diff checkbox
                     document.getElementById("diffCheckbox").checked = false;
@@ -1489,8 +1498,6 @@
                 initializeDimensionControls() {
                     const widthInput = document.getElementById("widthInput");
                     const heightInput = document.getElementById("heightInput");
-                    const resetBtn = document.getElementById("resetDimensions");
-
                     // Set max values to original dimensions
                     widthInput.max = this.originalWidth;
                     heightInput.max = this.originalHeight;
@@ -1498,9 +1505,6 @@
                     // Set placeholders to show original dimensions
                     widthInput.placeholder = this.originalWidth.toString();
                     heightInput.placeholder = this.originalHeight.toString();
-
-                    // Enable reset button
-                    resetBtn.disabled = false;
 
                     // Apply existing custom dimensions if any are set
                     if (widthInput.value) {
