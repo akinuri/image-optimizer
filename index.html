@@ -712,6 +712,10 @@
                     this.optimizedBlob = null;
                     this.optimizedImageUrl = null;
                     this.optimizedImageDataUrl = null;
+                    /** Optimized data URL the cached diff was made from */
+                    this.diffSource = null;
+                    /** @type {string|null} */
+                    this.diffImageUrl = null;
                     this.currentViewerImage = "original"; // 'original', 'optimized', or 'diff'
                     this.originalWidth = null;
                     this.originalHeight = null;
@@ -1289,6 +1293,18 @@
                 showDiffImage() {
                     // Use difference blend mode
                     if (!this.originalImage || !this.optimizedImageDataUrl) return;
+
+                    // Compute once per optimized result, reuse on later calls (e.g. mouse moves)
+                    const source = this.optimizedImageDataUrl;
+                    if (this.diffSource === source) {
+                        if (this.diffImageUrl) {
+                            document.getElementById("optimizedImage").src = this.diffImageUrl;
+                        }
+                        return;
+                    }
+                    this.diffSource = source;
+                    this.diffImageUrl = null;
+
                     const w = this.originalImage.width;
                     const h = this.originalImage.height;
                     const tempCanvas = document.createElement("canvas");
@@ -1303,6 +1319,7 @@
                     // Draw optimized
                     const optimizedImgObj = new window.Image();
                     optimizedImgObj.onload = () => {
+                        if (this.diffSource !== source) return; // a newer result arrived
                         tempCtx.clearRect(0, 0, w, h);
                         tempCtx.drawImage(optimizedImgObj, 0, 0, w, h);
                         const optimizedData = tempCtx.getImageData(0, 0, w, h);
@@ -1330,10 +1347,10 @@
                             out[i + 3] = 255; // alpha
                         }
                         tempCtx.putImageData(outputData, 0, 0);
-                        const diffDataUrl = tempCanvas.toDataURL("image/png");
-                        document.getElementById("optimizedImage").src = diffDataUrl;
+                        this.diffImageUrl = tempCanvas.toDataURL("image/png");
+                        document.getElementById("optimizedImage").src = this.diffImageUrl;
                     };
-                    optimizedImgObj.src = this.optimizedImageDataUrl;
+                    optimizedImgObj.src = source;
                 }
 
                 setupPhotoViewer() {
