@@ -48,10 +48,6 @@
                 }
             }
 
-            .upload-section {
-                margin-bottom: 30px;
-            }
-
             .preview-section {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
@@ -293,20 +289,6 @@
                 margin: 0 auto 15px auto;
             }
 
-            .preview-card {
-                background: #f8f9fa;
-                border-radius: 8px;
-                padding: 20px;
-                text-align: center;
-            }
-
-            .preview-card h3 {
-                margin-bottom: 15px;
-                color: #333;
-                font-size: 1.125rem;
-                font-weight: 600;
-            }
-
             .left-panel h3,
             .right-panel h3 {
                 margin-bottom: 15px;
@@ -325,10 +307,6 @@
                 margin: 0 auto 15px auto;
             }
 
-            .preview-image.comparing {
-                cursor: pointer;
-            }
-
             .image-placeholder {
                 width: 100%;
                 height: 300px;
@@ -341,18 +319,6 @@
                 color: #999;
                 font-size: 1.1em;
                 margin-bottom: 15px;
-            }
-
-            .compare-hint {
-                font-size: 0.8em;
-                color: #718096;
-                margin-top: 8px;
-                opacity: 0;
-                transition: opacity 0.3s ease;
-            }
-
-            .preview-card:hover .compare-hint {
-                opacity: 1;
             }
 
             .file-info {
@@ -559,11 +525,6 @@
 
             .click-to-view {
                 cursor: pointer;
-                transition: transform 0.2s ease;
-            }
-
-            .click-to-view:hover {
-                transform: none;
             }
 
             @media (max-width: 768px) {
@@ -805,6 +766,11 @@
                         this.resetDimensions();
                     });
 
+                    // Hover comparison: left half of the optimized image shows the original
+                    const optimizedImg = document.getElementById("optimizedImage");
+                    optimizedImg.addEventListener("mousemove", (e) => this.handleMouseMove(e));
+                    optimizedImg.addEventListener("mouseleave", () => this.handleMouseLeave());
+
                     // Photo viewer event listeners
                     this.setupPhotoViewer();
                 }
@@ -993,11 +959,6 @@
                     });
                 }
 
-                updateQuality(quality) {
-                    document.getElementById("qualityDisplay").textContent = `${quality}%`;
-                    this.optimizeImage();
-                }
-
                 updateQualityWithDebounce(quality) {
                     // Update display immediately for responsive feel
                     document.getElementById("qualityDisplay").textContent = `${quality}%`;
@@ -1095,27 +1056,6 @@
                     this.optimizedBlob = blob;
                     document.getElementById("downloadBtn").disabled = false;
                     document.getElementById("copyBase64Btn").disabled = false;
-
-                    // Add comparison functionality
-                    this.setupImageComparison(optimizedImg);
-                }
-
-                setupImageComparison(optimizedImg) {
-                    // Remove existing event listeners if any
-                    optimizedImg.removeEventListener("mousedown", this.startComparison);
-                    optimizedImg.removeEventListener("mouseup", this.endComparison);
-                    optimizedImg.removeEventListener("mouseleave", this.endComparison);
-                    optimizedImg.removeEventListener("touchstart", this.startComparison);
-                    optimizedImg.removeEventListener("touchend", this.endComparison);
-                    optimizedImg.removeEventListener("mousemove", this.handleMouseMove);
-
-                    // Bind methods to preserve 'this' context
-                    this.handleMouseMove = this.handleMouseMove.bind(this);
-                    this.handleMouseLeave = this.handleMouseLeave.bind(this);
-
-                    // Add new hover-based comparison
-                    optimizedImg.addEventListener("mousemove", this.handleMouseMove);
-                    optimizedImg.addEventListener("mouseleave", this.handleMouseLeave);
                 }
 
                 handleMouseMove(e) {
@@ -1141,7 +1081,7 @@
                     }
                 }
 
-                handleMouseLeave(e) {
+                handleMouseLeave() {
                     const optimizedImg = document.getElementById("optimizedImage");
                     const panelTitle = document.querySelector("#rightPanel h3");
                     // Restore to optimized or diff view when mouse leaves
@@ -1152,14 +1092,6 @@
                         optimizedImg.src = this.optimizedImageUrl;
                         panelTitle.textContent = "Optimized JPEG";
                     }
-                }
-
-                startComparison(e) {
-                    // Keep for backwards compatibility but no longer used
-                }
-
-                endComparison(e) {
-                    // Keep for backwards compatibility but no longer used
                 }
 
                 downloadOptimizedImage() {
@@ -1184,55 +1116,21 @@
                     }
 
                     try {
-                        // Copy the base64 data URL to clipboard
                         await navigator.clipboard.writeText(this.optimizedImageDataUrl);
-                        
-                        // Provide user feedback
-                        const button = document.getElementById("copyBase64Btn");
-                        const originalText = button.textContent;
-                        button.textContent = "Copied!";
-                        button.style.background = "#38a169";
-                        
-                        // Reset button after 2 seconds
-                        setTimeout(() => {
-                            button.textContent = originalText;
-                            button.style.background = "";
-                        }, 2000);
-                    } catch (err) {
-                        // Fallback for browsers that don't support clipboard API
-                        this.fallbackCopyBase64();
-                    }
-                }
-
-                fallbackCopyBase64() {
-                    // Create a temporary textarea element
-                    const textarea = document.createElement("textarea");
-                    textarea.value = this.optimizedImageDataUrl;
-                    textarea.style.position = "fixed";
-                    textarea.style.left = "-9999px";
-                    document.body.appendChild(textarea);
-                    
-                    // Select and copy the text
-                    textarea.select();
-                    try {
-                        document.execCommand("copy");
-                        
-                        // Provide user feedback
-                        const button = document.getElementById("copyBase64Btn");
-                        const originalText = button.textContent;
-                        button.textContent = "Copied!";
-                        button.style.background = "#38a169";
-                        
-                        // Reset button after 2 seconds
-                        setTimeout(() => {
-                            button.textContent = originalText;
-                            button.style.background = "";
-                        }, 2000);
                     } catch (err) {
                         alert("Failed to copy to clipboard. Please try again.");
-                    } finally {
-                        document.body.removeChild(textarea);
+                        return;
                     }
+
+                    // Brief "Copied!" feedback
+                    const button = document.getElementById("copyBase64Btn");
+                    button.textContent = "Copied!";
+                    button.style.background = "#38a169";
+                    clearTimeout(this.copiedTimer);
+                    this.copiedTimer = setTimeout(() => {
+                        button.textContent = "Copy as base64";
+                        button.style.background = "";
+                    }, 2000);
                 }
 
                 formatFileSize(bytes) {
@@ -1405,7 +1303,6 @@
                 setupPhotoViewer() {
                     const photoViewer = document.getElementById("photoViewer");
                     const photoViewerImage = document.getElementById("photoViewerImage");
-                    const photoViewerTitle = document.getElementById("photoViewerTitle");
                     const photoViewerClose = document.getElementById("photoViewerClose");
                     const photoViewerPrev = document.getElementById("photoViewerPrev");
                     const photoViewerNext = document.getElementById("photoViewerNext");
@@ -1462,22 +1359,14 @@
                     photoViewerImage.addEventListener("mousemove", (e) => {
                         this.handlePhotoViewerMouseMove(e);
                     });
-
-                    photoViewerImage.addEventListener("mouseleave", () => {
-                        this.handlePhotoViewerMouseLeave();
-                    });
                 }
 
                 openPhotoViewer(imageType) {
                     if (!this.originalImage || !this.optimizedImageUrl) return;
 
                     this.currentViewerImage = imageType;
-                    const photoViewer = document.getElementById("photoViewer");
-                    const photoViewerImage = document.getElementById("photoViewerImage");
-                    const photoViewerTitle = document.getElementById("photoViewerTitle");
-
                     this.updateViewerImage();
-                    photoViewer.classList.add("active");
+                    document.getElementById("photoViewer").classList.add("active");
                     document.body.style.overflow = "hidden"; // Prevent background scrolling
                 }
 
@@ -1536,11 +1425,6 @@
                         this.currentViewerImage = targetImage;
                         this.updateViewerImage();
                     }
-                }
-
-                handlePhotoViewerMouseLeave() {
-                    // Optionally, you can reset to the original image type when mouse leaves
-                    // For now, we'll keep the last hovered image
                 }
 
                 updateViewerImage() {
