@@ -1050,8 +1050,14 @@
                         optimizedSizeElement.classList.add("smaller");
                     }
 
-                    const reduction = (((this.currentFile.size - blob.size) / this.currentFile.size) * 100).toFixed(1);
-                    document.getElementById("reduction").textContent = `${reduction}% smaller`;
+                    const change = (Math.abs(this.currentFile.size - blob.size) / this.currentFile.size) * 100;
+                    let reductionText = "none";
+                    if (blob.size < this.currentFile.size) {
+                        reductionText = `${change.toFixed(1)}% smaller`;
+                    } else if (blob.size > this.currentFile.size) {
+                        reductionText = `none, ${change.toFixed(1)}% larger`;
+                    }
+                    document.getElementById("reduction").textContent = reductionText;
 
                     // Store the blob for download
                     this.optimizedBlob = blob;
