@@ -714,6 +714,8 @@
                     this.optimizedBlob = null;
                     this.optimizedImageUrl = null;
                     this.optimizedImageDataUrl = null;
+                    /** Bumped on every optimize and reset; results from older runs are dropped */
+                    this.optimizeRun = 0;
                     /** Optimized data URL the cached diff was made from */
                     this.diffSource = null;
                     /** @type {string|null} */
@@ -1000,11 +1002,13 @@
                     this.ctx.drawImage(this.originalImage, 0, 0, this.targetWidth, this.targetHeight);
 
                     // Convert to JPEG with specified quality
+                    const run = ++this.optimizeRun;
                     this.canvas.toBlob(
                         (blob) => {
                             // Also store a dataURL for diff mode
                             const reader = new FileReader();
                             reader.onload = () => {
+                                if (run !== this.optimizeRun) return; // a newer run or a reset happened
                                 this.optimizedImageDataUrl = reader.result;
                                 this.displayOptimizedImage(blob);
                             };
@@ -1021,7 +1025,10 @@
                     const optimizedSizeElement = document.querySelector(".size.optimized");
                     const url = URL.createObjectURL(blob);
 
-                    // Store for diff mode
+                    // Store for diff mode, releasing the previous result
+                    if (this.optimizedImageUrl) {
+                        URL.revokeObjectURL(this.optimizedImageUrl);
+                    }
                     this.optimizedImageUrl = url;
 
                     // If diff mode is active, show diff image
@@ -1218,8 +1225,12 @@
                     this.currentFile = null;
                     this.originalImage = null;
                     this.optimizedBlob = null;
+                    if (this.optimizedImageUrl) {
+                        URL.revokeObjectURL(this.optimizedImageUrl);
+                    }
                     this.optimizedImageUrl = null;
-                    
+                    this.optimizeRun++;
+
                     // Clear debounce timer
                     if (this.debounceTimer) {
                         clearTimeout(this.debounceTimer);
