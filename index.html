@@ -449,6 +449,8 @@
                 max-width: 100%;
                 max-height: calc(100vh - 40px);
                 object-fit: contain;
+                /* Checkerboard so transparent areas read as part of the image, not the page behind */
+                background: repeating-conic-gradient(#d4d4d4 0% 25%, #fff 0% 50%) 50% / 20px 20px;
                 border-radius: 8px;
                 box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             }
