@@ -1251,9 +1251,13 @@
                     // Reset dimension inputs
                     document.getElementById("widthInput").value = "";
                     document.getElementById("heightInput").value = "";
+                    document.getElementById("widthInput").placeholder = "Auto";
+                    document.getElementById("heightInput").placeholder = "Auto";
 
-                    // Reset diff checkbox
+                    // Reset diff mode
+                    this.diffMode = false;
                     document.getElementById("diffCheckbox").checked = false;
+                    document.querySelector("#rightPanel h3").textContent = "Optimized JPEG";
 
                     // Reset file info displays
                     document.getElementById("originalFormat").textContent = "-";
