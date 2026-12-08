@@ -4,12 +4,29 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Image Optimizer</title>
-        <script src="https://cdn.tailwindcss.com"></script>
         <style>
             * {
                 margin: 0;
                 padding: 0;
                 box-sizing: border-box;
+            }
+
+            html {
+                line-height: 1.5;
+            }
+
+            button,
+            input {
+                font: inherit;
+                color: inherit;
+            }
+
+            img {
+                vertical-align: middle;
+            }
+
+            ::placeholder {
+                color: #9ca3af;
             }
 
             body {
@@ -20,7 +37,15 @@
             }
 
             .container {
-                max-width: 1920px !important;
+                max-width: 1920px;
+                margin: 0 auto;
+                padding: 1rem;
+            }
+
+            @media (min-width: 768px) {
+                .container {
+                    padding: 2rem;
+                }
             }
 
             .upload-section {
@@ -71,6 +96,7 @@
                 margin-top: 20px;
                 padding: 15px;
                 background: rgba(102, 126, 234, 0.05);
+                border: 1px solid rgba(226, 232, 240, 0.5);
                 border-radius: 6px;
                 display: flex;
                 justify-content: space-between;
@@ -95,25 +121,25 @@
             }
 
             .dimension-input label {
-                font-size: 0.9em !important;
-                color: #666 !important;
-                white-space: nowrap !important;
-                margin: 0 !important;
+                font-size: 0.9em;
+                color: #666;
+                white-space: nowrap;
+                margin: 0;
             }
 
             .dimension-field {
-                width: 100px !important;
-                padding: 6px 10px !important;
-                border: 2px solid #e2e8f0 !important;
-                border-radius: 4px !important;
-                font-size: 14px !important;
-                background: white !important;
-                transition: border-color 0.3s !important;
+                width: 100px;
+                padding: 6px 10px;
+                border: 2px solid #e2e8f0;
+                border-radius: 4px;
+                font-size: 14px;
+                background: white;
+                transition: border-color 0.3s;
             }
 
             .dimension-field:focus {
-                outline: none !important;
-                border-color: #667eea !important;
+                outline: none;
+                border-color: #667eea;
             }
 
             .dimension-reset {
@@ -122,24 +148,24 @@
             }
 
             .reset-dimensions-btn {
-                background: #667eea !important;
-                color: white !important;
-                border: none !important;
-                padding: 6px 12px !important;
-                border-radius: 4px !important;
-                cursor: pointer !important;
-                font-size: 0.8em !important;
-                transition: background 0.3s !important;
-                font-family: inherit !important;
+                background: #667eea;
+                color: white;
+                border: none;
+                padding: 6px 12px;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 0.8em;
+                transition: background 0.3s;
+                font-family: inherit;
             }
 
             .reset-dimensions-btn:hover {
-                background: #5a67d8 !important;
+                background: #5a67d8;
             }
 
             .reset-dimensions-btn:disabled {
-                background: #a0aec0 !important;
-                cursor: not-allowed !important;
+                background: #a0aec0;
+                cursor: not-allowed;
             }
 
             .quality-control {
@@ -154,39 +180,39 @@
             }
 
             .control-group label {
-                display: block !important;
-                font-weight: 600 !important;
-                color: #333 !important;
+                display: block;
+                font-weight: 600;
+                color: #333;
             }
 
             .quality-slider {
-                width: 100% !important;
-                height: 6px !important;
-                border-radius: 3px !important;
-                background: #ddd !important;
-                outline: none !important;
-                -webkit-appearance: none !important;
-                appearance: none !important;
+                width: 100%;
+                height: 6px;
+                border-radius: 3px;
+                background: #ddd;
+                outline: none;
+                -webkit-appearance: none;
+                appearance: none;
             }
 
             .quality-slider::-webkit-slider-thumb {
-                -webkit-appearance: none !important;
-                appearance: none !important;
-                width: 24px !important;
-                height: 24px !important;
-                border-radius: 50% !important;
-                background: #667eea !important;
-                cursor: pointer !important;
-                border: none !important;
+                -webkit-appearance: none;
+                appearance: none;
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                background: #667eea;
+                cursor: pointer;
+                border: none;
             }
 
             .quality-slider::-moz-range-thumb {
-                width: 24px !important;
-                height: 24px !important;
-                border-radius: 50% !important;
-                background: #667eea !important;
-                cursor: pointer !important;
-                border: none !important;
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                background: #667eea;
+                cursor: pointer;
+                border: none;
             }
 
             .quality-display {
@@ -248,14 +274,14 @@
                 background: #f0fff4;
                 border-radius: 8px;
                 outline: 2px dashed #38a169;
-                transition: none !important;
+                transition: none;
             }
 
             .original-content.global-drag {
                 background: #f3f4f6;
                 border-radius: 8px;
                 outline: 2px dashed #9ca3af;
-                transition: none !important;
+                transition: none;
             }
 
             .original-image {
@@ -275,18 +301,18 @@
             }
 
             .preview-card h3 {
-                margin-bottom: 15px !important;
-                color: #333 !important;
-                font-size: 1.125rem !important;
-                font-weight: 600 !important;
+                margin-bottom: 15px;
+                color: #333;
+                font-size: 1.125rem;
+                font-weight: 600;
             }
 
             .left-panel h3,
             .right-panel h3 {
-                margin-bottom: 15px !important;
-                color: #333 !important;
-                font-size: 1.125rem !important;
-                font-weight: 600 !important;
+                margin-bottom: 15px;
+                color: #333;
+                font-size: 1.125rem;
+                font-weight: 600;
             }
 
             .preview-image {
@@ -355,69 +381,69 @@
             }
 
             .download-btn {
-                background: #38a169 !important;
-                color: white !important;
-                border: none !important;
-                padding: 12px 24px !important;
-                border-radius: 6px !important;
-                cursor: pointer !important;
-                font-size: 1em !important;
-                margin-top: 15px !important;
-                transition: background 0.3s !important;
-                font-family: inherit !important;
+                background: #38a169;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 1em;
+                margin-top: 15px;
+                transition: background 0.3s;
+                font-family: inherit;
             }
 
             .download-btn:hover {
-                background: #2f855a !important;
+                background: #2f855a;
             }
 
             .download-btn:disabled {
-                background: #a0aec0 !important;
-                cursor: not-allowed !important;
+                background: #a0aec0;
+                cursor: not-allowed;
             }
 
             .copy-base64-btn {
-                background: #667eea !important;
-                color: white !important;
-                border: none !important;
-                padding: 12px 24px !important;
-                border-radius: 6px !important;
-                cursor: pointer !important;
-                font-size: 1em !important;
-                margin-top: 10px !important;
-                transition: background 0.3s !important;
-                font-family: inherit !important;
+                background: #667eea;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 1em;
+                margin-top: 10px;
+                transition: background 0.3s;
+                font-family: inherit;
             }
 
             .copy-base64-btn:hover {
-                background: #5a67d8 !important;
+                background: #5a67d8;
             }
 
             .copy-base64-btn:disabled {
-                background: #a0aec0 !important;
-                cursor: not-allowed !important;
+                background: #a0aec0;
+                cursor: not-allowed;
             }
 
             .reset-btn {
-                background: #e53e3e !important;
-                color: white !important;
-                border: none !important;
-                padding: 8px 20px !important;
-                border-radius: 6px !important;
-                cursor: pointer !important;
-                font-size: 0.9em !important;
-                margin-top: 15px !important;
-                transition: background 0.3s !important;
-                font-family: inherit !important;
+                background: #e53e3e;
+                color: white;
+                border: none;
+                padding: 8px 20px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 0.9em;
+                margin-top: 15px;
+                transition: background 0.3s;
+                font-family: inherit;
             }
 
             .reset-btn:hover {
-                background: #c53030 !important;
+                background: #c53030;
             }
 
             .reset-btn:disabled {
-                background: #a0aec0 !important;
-                cursor: not-allowed !important;
+                background: #a0aec0;
+                cursor: not-allowed;
             }
 
             /* Photo Viewer Styles */
@@ -459,23 +485,23 @@
                 position: absolute;
                 top: 50%;
                 transform: translateY(-50%);
-                background: rgba(255, 255, 255, 0.6) !important;
-                border: none !important;
-                border-radius: 50% !important;
-                width: 50px !important;
-                height: 50px !important;
-                cursor: pointer !important;
-                font-size: 20px !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                transition: all 0.3s ease !important;
-                color: #333 !important;
+                background: rgba(255, 255, 255, 0.6);
+                border: none;
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                cursor: pointer;
+                font-size: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+                color: #333;
             }
 
             .photo-viewer-nav:hover {
-                background: rgba(255, 255, 255, 0.8) !important;
-                transform: translateY(-50%) !important;
+                background: rgba(255, 255, 255, 0.8);
+                transform: translateY(-50%);
             }
 
             .photo-viewer-nav.prev {
@@ -490,26 +516,26 @@
                 position: absolute;
                 top: 15px;
                 right: 15px;
-                background: rgba(128, 128, 128, 0.8) !important;
+                background: rgba(128, 128, 128, 0.8);
                 backdrop-filter: blur(10px);
                 -webkit-backdrop-filter: blur(10px);
-                border: none !important;
-                border-radius: 50% !important;
-                width: 40px !important;
-                height: 40px !important;
-                cursor: pointer !important;
-                font-size: 18px !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                transition: all 0.3s ease !important;
-                color: white !important;
+                border: none;
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                cursor: pointer;
+                font-size: 18px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+                color: white;
                 text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
                 box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
             }
 
             .photo-viewer-close:hover {
-                background: rgba(96, 96, 96, 0.9) !important;
+                background: rgba(96, 96, 96, 0.9);
                 box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
             }
 
@@ -583,7 +609,7 @@
     </head>
 
     <body>
-        <div class="container mx-auto p-4 md:p-8">
+        <div class="container">
             <div class="preview-section">
                     <div class="left-panel">
                         <h3>Original Image</h3>
@@ -621,7 +647,7 @@
 
 
 
-                        <div class="control-group border border-slate-200/50">
+                        <div class="control-group">
                             <div class="dimensions-control">
                                 <label>Dimensions (px)</label>
                                 <div class="dimensions-inputs">
@@ -684,7 +710,7 @@
                         <button id="copyBase64Btn" class="copy-base64-btn" disabled>Copy as base64</button>
                     </div>
                 </div>
-                <input type="file" id="imageInput" accept="image/*" style="display: none !important;" />
+                <input type="file" id="imageInput" accept="image/*" style="display: none;" />
             </div>
 
         <!-- Photo Viewer Modal -->
