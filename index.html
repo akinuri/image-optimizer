@@ -1305,21 +1305,23 @@
                     this.diffSource = source;
                     this.diffImageUrl = null;
 
-                    const w = this.originalImage.width;
-                    const h = this.originalImage.height;
-                    const tempCanvas = document.createElement("canvas");
-                    tempCanvas.width = w;
-                    tempCanvas.height = h;
-                    const tempCtx = tempCanvas.getContext("2d");
-
-                    // Draw original
-                    tempCtx.drawImage(this.originalImage, 0, 0, w, h);
-                    const originalData = tempCtx.getImageData(0, 0, w, h);
-
-                    // Draw optimized
                     const optimizedImgObj = new window.Image();
                     optimizedImgObj.onload = () => {
                         if (this.diffSource !== source) return; // a newer result arrived
+
+                        // Compare at the optimized size, so resizing alone doesn't show up as a difference
+                        const w = optimizedImgObj.naturalWidth;
+                        const h = optimizedImgObj.naturalHeight;
+                        const tempCanvas = document.createElement("canvas");
+                        tempCanvas.width = w;
+                        tempCanvas.height = h;
+                        const tempCtx = tempCanvas.getContext("2d");
+
+                        // Draw original, resized the same way as for the JPEG
+                        tempCtx.drawImage(this.originalImage, 0, 0, w, h);
+                        const originalData = tempCtx.getImageData(0, 0, w, h);
+
+                        // Draw optimized
                         tempCtx.clearRect(0, 0, w, h);
                         tempCtx.drawImage(optimizedImgObj, 0, 0, w, h);
                         const optimizedData = tempCtx.getImageData(0, 0, w, h);
