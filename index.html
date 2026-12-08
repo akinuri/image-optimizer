@@ -992,8 +992,9 @@
                     this.canvas.width = this.targetWidth;
                     this.canvas.height = this.targetHeight;
 
-                    // Clear and draw image with resizing
-                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                    // JPEG has no transparency: put transparent areas on white instead of black
+                    this.ctx.fillStyle = "#fff";
+                    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
                     this.ctx.drawImage(this.originalImage, 0, 0, this.targetWidth, this.targetHeight);
 
                     // Convert to JPEG with specified quality
@@ -1317,7 +1318,9 @@
                         tempCanvas.height = h;
                         const tempCtx = tempCanvas.getContext("2d");
 
-                        // Draw original, resized the same way as for the JPEG
+                        // Draw original, resized and on white the same way as for the JPEG
+                        tempCtx.fillStyle = "#fff";
+                        tempCtx.fillRect(0, 0, w, h);
                         tempCtx.drawImage(this.originalImage, 0, 0, w, h);
                         const originalData = tempCtx.getImageData(0, 0, w, h);
 
