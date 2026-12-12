@@ -11,4 +11,6 @@ Compress images to JPEG right in the browser. Nothing is uploaded.
 
 Open `index.html` in a browser. No build, no install.
 
-![](ss.png)
+## Screenshot
+
+![Image Optimizer with a photo loaded](ss.png)
