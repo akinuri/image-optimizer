@@ -75,6 +75,13 @@
                 --hover: rgba(255, 255, 255, 0.08);
             }
 
+            /* Set for one frame while switching theme so colours change instantly */
+            .no-transitions *,
+            .no-transitions *::before,
+            .no-transitions *::after {
+                transition: none !important;
+            }
+
             .theme-toggle {
                 position: absolute;
                 top: 12px;
@@ -875,8 +882,12 @@
                     this.setupPhotoViewer();
 
                     document.getElementById("themeToggle").addEventListener("click", () => {
-                        const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-                        document.documentElement.dataset.theme = theme;
+                        const root = document.documentElement;
+                        const theme = root.dataset.theme === "dark" ? "light" : "dark";
+                        root.classList.add("no-transitions");
+                        root.dataset.theme = theme;
+                        getComputedStyle(root).color; // apply the new colours before transitions come back
+                        root.classList.remove("no-transitions");
                         localStorage.setItem("theme", theme);
                     });
                 }
